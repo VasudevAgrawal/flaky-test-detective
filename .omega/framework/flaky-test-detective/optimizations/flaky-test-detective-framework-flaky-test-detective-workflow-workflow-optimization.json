@@ -1,0 +1,43 @@
+{
+  "agents": [
+    "../agents/flaky-test-detective.json"
+  ],
+  "candidates": [
+    {
+      "agents": [
+        "../agents/flaky-test-detective.json"
+      ],
+      "description": "Baseline candidate generated from a code-first Omega workflow.",
+      "id": "flaky-test-detective-workflow-baseline",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "flaky-test-detective-framework",
+            "role": "baseline",
+            "workflowId": "flaky-test-detective-workflow"
+          }
+        }
+      },
+      "workflow": "../workflows/flaky-test-detective-workflow.json"
+    }
+  ],
+  "constraints": {
+    "maxFailedSuites": 0,
+    "minImprovement": 0,
+    "minScore": 1,
+    "requireAllPassed": true
+  },
+  "id": "flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization",
+  "metadata": {
+    "omega": {
+      "framework": {
+        "bundleId": "flaky-test-detective-framework",
+        "optimizer": "workflow",
+        "workflowId": "flaky-test-detective-workflow"
+      }
+    }
+  },
+  "workflowEvalSuites": [
+    "../workflow-evals/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval.json"
+  ]
+}

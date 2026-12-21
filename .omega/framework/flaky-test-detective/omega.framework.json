@@ -1,0 +1,437 @@
+{
+  "files": [
+    {
+      "artifactId": "agent_spec_flaky-test-detective-json",
+      "fingerprint": "fnv1a64:35ee8a54e6602cd9",
+      "id": "flaky-test-detective",
+      "kind": "agent_spec",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "flaky-test-detective",
+            "kind": "agent_spec"
+          }
+        }
+      },
+      "path": ".omega/framework/flaky-test-detective/agents/flaky-test-detective.json",
+      "uri": "omega://framework/flaky-test-detective-framework/agents/flaky-test-detective.json"
+    },
+    {
+      "artifactId": "workflow_flaky-test-detective-workflow-json",
+      "fingerprint": "fnv1a64:4c6a996bd298662d",
+      "id": "flaky-test-detective-workflow",
+      "kind": "workflow",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "flaky-test-detective-workflow",
+            "kind": "workflow"
+          }
+        }
+      },
+      "path": ".omega/framework/flaky-test-detective/workflows/flaky-test-detective-workflow.json",
+      "uri": "omega://framework/flaky-test-detective-framework/workflows/flaky-test-detective-workflow.json"
+    },
+    {
+      "artifactId": "eval_flaky-test-detective-framework-flaky-test-detective-agent-eval-json",
+      "fingerprint": "fnv1a64:6c1551f0d87699db",
+      "id": "flaky-test-detective-framework-flaky-test-detective-agent-eval",
+      "kind": "eval_suite",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "flaky-test-detective-framework-flaky-test-detective-agent-eval",
+            "kind": "eval_suite"
+          }
+        }
+      },
+      "path": ".omega/framework/flaky-test-detective/evals/flaky-test-detective-framework-flaky-test-detective-agent-eval.json",
+      "uri": "omega://framework/flaky-test-detective-framework/evals/flaky-test-detective-framework-flaky-test-detective-agent-eval.json"
+    },
+    {
+      "artifactId": "eval_flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval-json",
+      "fingerprint": "fnv1a64:1b960d012aff673f",
+      "id": "flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval",
+      "kind": "workflow_eval_suite",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval",
+            "kind": "workflow_eval_suite"
+          }
+        }
+      },
+      "path": ".omega/framework/flaky-test-detective/workflow-evals/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval.json",
+      "uri": "omega://framework/flaky-test-detective-framework/workflow-evals/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval.json"
+    },
+    {
+      "artifactId": "custom_flaky-test-detective-framework-flaky-test-detective-agent-optimization-json",
+      "fingerprint": "fnv1a64:57f5345acb08e3bd",
+      "id": "flaky-test-detective-framework-flaky-test-detective-agent-optimization",
+      "kind": "agent_optimization_plan",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "flaky-test-detective-framework-flaky-test-detective-agent-optimization",
+            "kind": "agent_optimization_plan"
+          }
+        }
+      },
+      "path": ".omega/framework/flaky-test-detective/optimizations/flaky-test-detective-framework-flaky-test-detective-agent-optimization.json",
+      "uri": "omega://framework/flaky-test-detective-framework/optimizations/flaky-test-detective-framework-flaky-test-detective-agent-optimization.json"
+    },
+    {
+      "artifactId": "custom_flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization-json",
+      "fingerprint": "fnv1a64:7f42dd6a56a37374",
+      "id": "flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization",
+      "kind": "workflow_optimization_plan",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization",
+            "kind": "workflow_optimization_plan"
+          }
+        }
+      },
+      "path": ".omega/framework/flaky-test-detective/optimizations/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization.json",
+      "uri": "omega://framework/flaky-test-detective-framework/optimizations/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization.json"
+    }
+  ],
+  "id": "flaky-test-detective-framework",
+  "metadata": {
+    "category": "engineering",
+    "omega": {
+      "framework": {
+        "agents": 1,
+        "bundleId": "flaky-test-detective-framework",
+        "evalSuites": 1,
+        "files": 6,
+        "manifest": "omega.framework",
+        "optimizationPlans": 2,
+        "releaseArtifacts": 6,
+        "releaseCommandPlan": {
+          "bundleId": "flaky-test-detective-framework",
+          "command": "omega",
+          "commands": [
+            {
+              "args": [
+                "omega",
+                "framework",
+                "check",
+                ".omega/framework/flaky-test-detective/omega.framework.json",
+                "--json"
+              ],
+              "id": "flaky-test-detective-framework-framework-check",
+              "label": "Check framework bundle",
+              "metadata": {
+                "bundleId": "flaky-test-detective-framework",
+                "kind": "framework_check"
+              },
+              "produces": [
+                ".omega/framework/flaky-test-detective-framework.framework-check.json"
+              ],
+              "stdoutPath": ".omega/framework/flaky-test-detective-framework.framework-check.json"
+            },
+            {
+              "args": [
+                "omega",
+                "eval",
+                "--spec",
+                ".omega/framework/flaky-test-detective/agents/flaky-test-detective.json",
+                "--suite",
+                ".omega/framework/flaky-test-detective/evals/flaky-test-detective-framework-flaky-test-detective-agent-eval.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/flaky-test-detective/agents/flaky-test-detective.json",
+                ".omega/framework/flaky-test-detective/evals/flaky-test-detective-framework-flaky-test-detective-agent-eval.json"
+              ],
+              "id": "flaky-test-detective-framework-flaky-test-detective-agent-eval-eval",
+              "label": "Run agent eval flaky-test-detective-framework-flaky-test-detective-agent-eval",
+              "metadata": {
+                "agentId": "flaky-test-detective",
+                "bundleId": "flaky-test-detective-framework",
+                "evalSuiteId": "flaky-test-detective-framework-flaky-test-detective-agent-eval",
+                "kind": "agent_eval"
+              },
+              "produces": [
+                ".omega/framework/flaky-test-detective-framework-flaky-test-detective-agent-eval.eval.json"
+              ],
+              "stdoutPath": ".omega/framework/flaky-test-detective-framework-flaky-test-detective-agent-eval.eval.json"
+            },
+            {
+              "args": [
+                "omega",
+                "workflow",
+                "eval",
+                ".omega/framework/flaky-test-detective/workflows/flaky-test-detective-workflow.json",
+                "--suite",
+                ".omega/framework/flaky-test-detective/workflow-evals/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/flaky-test-detective/workflows/flaky-test-detective-workflow.json",
+                ".omega/framework/flaky-test-detective/workflow-evals/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval.json"
+              ],
+              "id": "flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval-workflow-eval",
+              "label": "Run workflow eval flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval",
+              "metadata": {
+                "bundleId": "flaky-test-detective-framework",
+                "evalSuiteId": "flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval",
+                "kind": "workflow_eval",
+                "workflowId": "flaky-test-detective-workflow"
+              },
+              "produces": [
+                ".omega/framework/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval.workflow-eval.json"
+              ],
+              "stdoutPath": ".omega/framework/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval.workflow-eval.json"
+            },
+            {
+              "args": [
+                "omega",
+                "optimize",
+                "--plan",
+                ".omega/framework/flaky-test-detective/optimizations/flaky-test-detective-framework-flaky-test-detective-agent-optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/flaky-test-detective/optimizations/flaky-test-detective-framework-flaky-test-detective-agent-optimization.json"
+              ],
+              "id": "flaky-test-detective-framework-flaky-test-detective-agent-optimization-optimization",
+              "label": "Run agent optimization flaky-test-detective-framework-flaky-test-detective-agent-optimization",
+              "metadata": {
+                "bundleId": "flaky-test-detective-framework",
+                "kind": "agent_optimization",
+                "optimizationPlanId": "flaky-test-detective-framework-flaky-test-detective-agent-optimization"
+              },
+              "produces": [
+                ".omega/framework/flaky-test-detective-framework-flaky-test-detective-agent-optimization.optimization.json"
+              ],
+              "stdoutPath": ".omega/framework/flaky-test-detective-framework-flaky-test-detective-agent-optimization.optimization.json"
+            },
+            {
+              "args": [
+                "omega",
+                "workflow",
+                "optimize",
+                "--plan",
+                ".omega/framework/flaky-test-detective/optimizations/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/flaky-test-detective/optimizations/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization.json"
+              ],
+              "id": "flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization-optimization",
+              "label": "Run workflow optimization flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization",
+              "metadata": {
+                "bundleId": "flaky-test-detective-framework",
+                "kind": "workflow_optimization",
+                "optimizationPlanId": "flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization"
+              },
+              "produces": [
+                ".omega/framework/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization.workflow-optimization.json"
+              ],
+              "stdoutPath": ".omega/framework/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization.workflow-optimization.json"
+            },
+            {
+              "args": [
+                "omega",
+                "release",
+                "create",
+                "--spec",
+                ".omega/framework/flaky-test-detective/agents/flaky-test-detective.json",
+                "--store",
+                ".omega/releases.json",
+                "--policy",
+                "{\"id\":\"framework-agent-release\",\"requireContract\":true,\"requireContractPolicy\":true,\"requireFrameworkCheck\":true,\"requireEvalPass\":true,\"requireOptimizationEvidence\":true,\"requireManualApproval\":false,\"allowWarnings\":false}",
+                "--framework-check-result",
+                ".omega/framework/flaky-test-detective-framework.framework-check.json",
+                "--eval-result",
+                ".omega/framework/flaky-test-detective-framework-flaky-test-detective-agent-eval.eval.json",
+                "--optimization-result",
+                ".omega/framework/flaky-test-detective-framework-flaky-test-detective-agent-optimization.optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/flaky-test-detective/agents/flaky-test-detective.json",
+                ".omega/framework/flaky-test-detective-framework.framework-check.json",
+                ".omega/framework/flaky-test-detective-framework-flaky-test-detective-agent-eval.eval.json",
+                ".omega/framework/flaky-test-detective-framework-flaky-test-detective-agent-optimization.optimization.json"
+              ],
+              "id": "flaky-test-detective-framework-flaky-test-detective-agent-optimization-release",
+              "label": "Create governed agent release flaky-test-detective",
+              "metadata": {
+                "agentId": "flaky-test-detective",
+                "bundleId": "flaky-test-detective-framework",
+                "kind": "agent_release",
+                "optimizationPlanId": "flaky-test-detective-framework-flaky-test-detective-agent-optimization"
+              },
+              "produces": [
+                ".omega/framework/flaky-test-detective-framework-flaky-test-detective-agent-optimization.release.json"
+              ],
+              "stdoutPath": ".omega/framework/flaky-test-detective-framework-flaky-test-detective-agent-optimization.release.json"
+            },
+            {
+              "args": [
+                "omega",
+                "release",
+                "create",
+                "--spec",
+                ".omega/framework/flaky-test-detective/agents/flaky-test-detective.json",
+                "--store",
+                ".omega/releases.json",
+                "--policy",
+                "{\"id\":\"framework-workflow-release\",\"requireContract\":true,\"requireContractPolicy\":true,\"requireFrameworkCheck\":true,\"requireWorkflowEvalPass\":true,\"requireWorkflowOptimizationEvidence\":true,\"requireWorkflowCommunicationProfileEvidence\":false,\"requireWorkflowCommunicationPolicyEvidence\":false,\"requireManualApproval\":false,\"allowWarnings\":false}",
+                "--framework-check-result",
+                ".omega/framework/flaky-test-detective-framework.framework-check.json",
+                "--workflow-eval-result",
+                ".omega/framework/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval.workflow-eval.json",
+                "--workflow-optimization-result",
+                ".omega/framework/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization.workflow-optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/flaky-test-detective/agents/flaky-test-detective.json",
+                ".omega/framework/flaky-test-detective-framework.framework-check.json",
+                ".omega/framework/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval.workflow-eval.json",
+                ".omega/framework/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization.workflow-optimization.json"
+              ],
+              "id": "flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization-release",
+              "label": "Create governed workflow release flaky-test-detective-workflow",
+              "metadata": {
+                "agentId": "flaky-test-detective",
+                "autoWorkflowCommunicationPolicy": false,
+                "bundleId": "flaky-test-detective-framework",
+                "kind": "workflow_release",
+                "optimizationPlanId": "flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization",
+                "protocolEvolutionRequired": false,
+                "workflowId": "flaky-test-detective-workflow"
+              },
+              "produces": [
+                ".omega/framework/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization.release.json"
+              ],
+              "stdoutPath": ".omega/framework/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization.release.json"
+            }
+          ],
+          "id": "flaky-test-detective-framework-release-command-plan",
+          "stores": {
+            "releaseStore": ".omega/releases.json",
+            "workflowCommunicationPolicyStore": ".omega/workflow-communication-policies.json"
+          }
+        },
+        "source": "@omega/core/framework",
+        "workflowEvalSuites": 1,
+        "workflows": 1
+      }
+    },
+    "omegaSchemaArtifactKind": "framework_bundle",
+    "omegaSchemaVersion": "2026-05-25",
+    "signals": [
+      "terminal"
+    ],
+    "source": "omega.init"
+  },
+  "name": "Flaky Test Detective Framework Bundle",
+  "releaseArtifacts": [
+    {
+      "fingerprint": "fnv1a64:35ee8a54e6602cd9",
+      "id": "agent_spec_flaky-test-detective-json",
+      "kind": "agent_spec",
+      "metadata": {
+        "agentId": "flaky-test-detective",
+        "omega": {
+          "framework": {
+            "bundleId": "flaky-test-detective-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/flaky-test-detective-framework/agents/flaky-test-detective.json"
+    },
+    {
+      "fingerprint": "fnv1a64:4c6a996bd298662d",
+      "id": "workflow_flaky-test-detective-workflow-json",
+      "kind": "workflow",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "flaky-test-detective-framework",
+            "contentType": "application/json"
+          }
+        },
+        "workflowId": "flaky-test-detective-workflow"
+      },
+      "uri": "omega://framework/flaky-test-detective-framework/workflows/flaky-test-detective-workflow.json"
+    },
+    {
+      "fingerprint": "fnv1a64:6c1551f0d87699db",
+      "id": "eval_flaky-test-detective-framework-flaky-test-detective-agent-eval-json",
+      "kind": "eval",
+      "metadata": {
+        "evalSuiteId": "flaky-test-detective-framework-flaky-test-detective-agent-eval",
+        "evaluator": "agent",
+        "omega": {
+          "framework": {
+            "bundleId": "flaky-test-detective-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/flaky-test-detective-framework/evals/flaky-test-detective-framework-flaky-test-detective-agent-eval.json"
+    },
+    {
+      "fingerprint": "fnv1a64:1b960d012aff673f",
+      "id": "eval_flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval-json",
+      "kind": "eval",
+      "metadata": {
+        "evalSuiteId": "flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval",
+        "evaluator": "workflow",
+        "omega": {
+          "framework": {
+            "bundleId": "flaky-test-detective-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/flaky-test-detective-framework/workflow-evals/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-eval.json"
+    },
+    {
+      "fingerprint": "fnv1a64:e3a72bd27b82db4a",
+      "id": "custom_flaky-test-detective-framework-flaky-test-detective-agent-optimization-json",
+      "kind": "custom",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "flaky-test-detective-framework",
+            "contentType": "application/json"
+          }
+        },
+        "optimizationPlanId": "flaky-test-detective-framework-flaky-test-detective-agent-optimization",
+        "optimizer": "agent"
+      },
+      "uri": "omega://framework/flaky-test-detective-framework/optimizations/flaky-test-detective-framework-flaky-test-detective-agent-optimization.json"
+    },
+    {
+      "fingerprint": "fnv1a64:be4c276c13b12508",
+      "id": "custom_flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization-json",
+      "kind": "custom",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "flaky-test-detective-framework",
+            "contentType": "application/json"
+          }
+        },
+        "optimizationPlanId": "flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization",
+        "optimizer": "workflow"
+      },
+      "uri": "omega://framework/flaky-test-detective-framework/optimizations/flaky-test-detective-framework-flaky-test-detective-workflow-workflow-optimization.json"
+    }
+  ]
+}

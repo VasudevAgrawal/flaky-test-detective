@@ -1,0 +1,26 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.0, pytest-9.2.0, pluggy-1.7.0 -- C:\Program Files\Python313\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\thesa\flaky-test-detective
+plugins: anyio-4.13.0
+collecting ... collected 6 items
+
+demo/test_shop.py::test_stable_1 PASSED                                  [ 16%]
+demo/test_shop.py::test_stable_2 PASSED                                  [ 33%]
+demo/test_shop.py::test_flaky_random FAILED                              [ 50%]
+demo/test_shop.py::test_flaky_timing PASSED                              [ 66%]
+demo/test_shop.py::test_flaky_shared_state PASSED                        [ 83%]
+demo/test_shop.py::test_flaky_order PASSED                               [100%]
+
+============================== warnings summary ===============================
+..\AppData\Roaming\Python\Python313\site-packages\anyio\pytest_plugin.py:14
+  C:\Users\thesa\AppData\Roaming\Python\Python313\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED demo/test_shop.py::test_flaky_random - assert False
+=================== 1 failed, 5 passed, 1 warning in 0.16s ====================
