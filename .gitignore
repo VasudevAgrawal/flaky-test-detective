@@ -3,3 +3,7 @@ __pycache__/
 .pytest_cache/
 .env
 *.log
+
+results.jsonl
+flaky.json
+results.xml
