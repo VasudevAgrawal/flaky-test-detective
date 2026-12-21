@@ -7,3 +7,5 @@ __pycache__/
 results.jsonl
 flaky.json
 results.xml
+
+verdict.json
