@@ -9,3 +9,7 @@ flaky.json
 results.xml
 
 verdict.json
+
+state.json
+night.log
+morning-report.md
