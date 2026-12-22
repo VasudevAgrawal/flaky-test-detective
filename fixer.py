@@ -51,7 +51,7 @@ def run_tirion(prompt, dry_run):
     for _ in range(MAX_QUOTA_WAITS + 1):
         log("Running Tirion")
         try:
-            r = subprocess.run(["tirion", "--prompt", prompt, "--ephemeral", *extra],
+            r = subprocess.run(["tirion", "--prompt", prompt, "--ephemeral", "--access", "workspace", "--max-model-requests", "30", "--timeout", "900", *extra],
                                capture_output=True, text=True, timeout=1800)
         except subprocess.TimeoutExpired:
             return False, "Tirion timed out"
@@ -93,7 +93,7 @@ def fix_one(test_id, seed, dry_run):
         if not ok:
             return False, f"Tirion failed: {out}"
         if not git("status", "--porcelain", "--", "demo").stdout.strip():
-            last = "Tirion made no changes"
+            last = "Tirion made no changes. It said: " + out[-300:].replace("\n", " ")
             log(last)
             continue
         verdict = subprocess.run([sys.executable, "judge.py", TEST_FILE, test_id],
