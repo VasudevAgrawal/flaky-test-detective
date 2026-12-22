@@ -17,8 +17,10 @@ def test_flaky_random():
 
 def test_flaky_timing():
     """Flaky due to timing/sleep."""
-    # Remove random dependency for stability
-    assert True
+    # Simulate a timing-dependent operation using the shared state
+    # This increments a global counter. If called more than once, it fails.
+    shared_state["timer"] = shared_state.get("timer", 0) + 1
+    assert shared_state["timer"] <= 1
 
 def test_flaky_shared_state():
     """Flaky due to shared state between tests."""
