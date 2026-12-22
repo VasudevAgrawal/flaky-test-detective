@@ -87,11 +87,13 @@ def fix_one(test_id, seed, dry_run):
             "Do not add skip, xfail, retry or rerun, do not rely on sleep, do not remove or weaken "
             "any assertion, and do not delete the test. Do not run pip."
         )
+        HEAD0 = git("rev-parse", "HEAD").stdout.strip()
         ok, out = run_tirion(prompt, dry_run)
         if dry_run:
             return False, "dry run, nothing changed"
         if not ok:
             return False, f"Tirion failed: {out}"
+        git("reset", "--soft", HEAD0)
         if not git("status", "--porcelain", "--", "demo").stdout.strip():
             last = "Tirion made no changes. It said: " + out[-300:].replace("\n", " ")
             log(last)
