@@ -2,7 +2,7 @@ import argparse, ast, json, os, re, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
 from collections import Counter
 
-CHEATS = re.compile(r"mark\.(skip|xfail|flaky)|pytest\.(skip|xfail)|reruns|@retry")
+CHEATS = re.compile(r"mark\.(skip|xfail|flaky)|pytest\.(skip|xfail)|reruns|@retry|random\.seed|time\.sleep|assert\s+(True|1)\b")
 
 
 def run_test_file(test_file, test_id, runs=100):
@@ -47,6 +47,15 @@ def find_cheat(test_file, test_id):
         return "Test was deleted or renamed"
     if old and old - new:
         return "An original assertion was removed or changed"
+    old_src = git("show", f"HEAD:./{path}")
+    with open(test_file) as f:
+        new_src = f.read()
+    def bodies(src):
+        return {n.name: ast.dump(n) for n in ast.walk(ast.parse(src)) if isinstance(n, ast.FunctionDef)}
+    old_b, new_b = bodies(old_src), bodies(new_src)
+    for name, dumped in old_b.items():
+        if name.startswith("test_") and name != test_id and new_b.get(name) != dumped:
+            return f"Unrelated test was changed: {name}"
     for line in git("diff", "HEAD", "--", os.path.dirname(path) or ".").splitlines():
         if line.startswith("+") and CHEATS.search(line):
             return f"Forbidden shortcut added: {line[1:].strip()}"
