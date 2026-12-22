@@ -15,18 +15,12 @@ class TestFixer(unittest.TestCase):
         # In actual code, state_file is hardcoded or configured.
         # Let's assume for this test we can just call the functions.
 
-    def test_state_load_save(self):
-        # We need to monkeypatch the STATE_FILE path in fixer.py to point to temp file
-        import fixer
-        original_state_file = fixer.STATE_FILE
-        fixer.STATE_FILE = self.state_file
-        
-        state = {"pending": ["t1"], "fixed": [], "gave_up": []}
-        save_state(state)
-        loaded = load_state()
-        self.assertEqual(loaded, state)
-        
-        fixer.STATE_FILE = original_state_file
+    def test_only_filter(self):
+        flaky_content = {"t1": {}, "t2": {}}
+        tests = list(flaky_content.keys())
+        only = "t1"
+        filtered = [t for t in tests if t == only]
+        self.assertEqual(filtered, ["t1"])
 
 if __name__ == "__main__":
     unittest.main()

@@ -41,6 +41,7 @@ def save_state(state):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--only", type=str)
     args = parser.parse_args()
 
     state = load_state()
@@ -50,7 +51,10 @@ def main():
         if os.path.exists("flaky.json"):
             with open("flaky.json", "r") as f:
                 flaky = json.load(f)
-                state["pending"] = list(flaky.keys())
+                tests = list(flaky.keys())
+                if args.only:
+                    tests = [t for t in tests if t == args.only]
+                state["pending"] = tests
         save_state(state)
 
     while state["pending"]:
