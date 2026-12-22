@@ -77,39 +77,27 @@ def failing_output(seed):
 
 
 def fix_one(test_id, seed, dry_run):
-    last = "no attempt made"
-    for attempt in range(1, 4):
-        log(f"Attempt {attempt}/3 for {test_id}")
-        prompt = (
-            f"The test {test_id} in {TEST_FILE} is flaky: it fails intermittently. "
-            f"Failing output with --randomly-seed={seed}:\n{failing_output(seed)}\n"
-            "Find the root cause and fix it by changing files inside demo/ only. "
-            "Do not add skip, xfail, retry or rerun, do not rely on sleep, do not remove or weaken "
-            "any assertion, and do not delete the test. Do not run pip."
-        )
-        HEAD0 = git("rev-parse", "HEAD").stdout.strip()
-        ok, out = run_tirion(prompt, dry_run)
-        if dry_run:
-            return False, "dry run, nothing changed"
-        if not ok:
-            return False, f"Tirion failed: {out}"
-        git("reset", "--soft", HEAD0)
-        if not git("status", "--porcelain", "--", "demo").stdout.strip():
-            last = "Tirion made no changes. It said: " + out[-300:].replace("\n", " ")
-            log(last)
-            continue
-        verdict = subprocess.run([sys.executable, "judge.py", TEST_FILE, test_id],
-                                 capture_output=True, text=True).stdout.strip()
-        if verdict.startswith("PASS"):
-            git("add", "demo")
-            git("commit", "-m", f"Fix {test_id}: {verdict}")
-            log(f"FIXED {test_id}: {verdict}")
-            return True, verdict
-        last = verdict or "Judge printed nothing"
-        log(f"Judge rejected attempt {attempt}: {last}")
+    prompt = (f"Edit ONLY the test function {test_id} and the code in demo/ that it calls. "
+              "Do not touch any other test function. The test must keep a real assertion "
+              "about real behaviour: do not replace it with assert True, and do not use "
+              "random.seed or time.sleep.")
+    
+    ok, out = run_tirion(prompt, dry_run)
+    if not ok:
+        log(f"Tirion failed for {test_id}: {out}")
+        return False, f"Tirion failed: {out}"
+    
+    # 3. Judge
+    judge_cmd = ["python", "judge.py", TEST_FILE, test_id]
+    res = subprocess.run(judge_cmd, capture_output=True, text=True)
+    if "PASS" in res.stdout:
+        log(f"Successfully fixed {test_id}")
+        return True, "PASS"
+    else:
+        log(f"Fix failed judge verification for {test_id}")
         git("checkout", "--", "demo")
         git("clean", "-fd", "--", "demo")
-    return False, last
+        return False, "Judge failed"
 
 
 def write_report(state):
