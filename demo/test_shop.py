@@ -1,35 +1,45 @@
-import pytest
-import random
 import time
-from demo.shop import Shop, shared_state
+
+from demo.shop import Reservation, add_to_cart, cart, order_total, session
+
 
 def test_stable_1():
-    assert 1 == 1
+    assert order_total.__name__ == "order_total"
+
 
 def test_stable_2():
-    assert True
+    res = Reservation(10)
+    assert res.is_valid()
+
 
 def test_flaky_random():
-    """Flaky due to random values."""
-    # Ensure it's deterministic for testing
-    random.seed(42)
-    assert random.choice([True, True])
+    """Flaky: a random promo changes the price."""
+    assert order_total(100) == 100
+
 
 def test_flaky_timing():
-    """Flaky due to timing/sleep."""
-    # Simulate a timing-dependent operation using the shared state
-    # This increments a global counter. If called more than once, it fails.
-    shared_state["timer"] = shared_state.get("timer", 0) + 1
-    assert shared_state["timer"] <= 1
+    """Flaky: reservation expiry depends on real elapsed time."""
+    res = Reservation(0.05)
+    time.sleep(0.03)
+    assert res.is_valid()
+
+
+def test_cart_add():
+    """Pollutes the shared cart and never cleans up."""
+    add_to_cart("item1", 10)
+    assert "item1" in cart
+
 
 def test_flaky_shared_state():
-    """Flaky due to shared state between tests."""
-    # Ensure state is reset or predictable
-    shared_state["counter"] = 1
-    assert shared_state["counter"] == 1
+    """Flaky: fails when test_cart_add ran first and left items in the cart."""
+    assert len(cart) == 0
+
+
+def test_login():
+    session["user"] = "sam"
+    assert session["user"] == "sam"
+
 
 def test_flaky_order():
-    """Flaky due to test order dependence."""
-    # Ensure dependency is met
-    shared_state["counter"] = 1
-    assert shared_state.get("counter", 0) != 0
+    """Flaky: only passes if test_login ran first."""
+    assert session["user"] == "sam"

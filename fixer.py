@@ -1,10 +1,9 @@
 import argparse, json, os, re, shlex, subprocess, sys, time
 from datetime import datetime
 
-STATE_FILE = "state.json"
-LOG_FILE = "night.log"
-REPORT_FILE = "morning-report.md"
+STATE_FILE, LOG_FILE, REPORT_FILE = "state.json", "night.log", "morning-report.md"
 TEST_FILE = "demo/test_shop.py"
+TEST_ID_RE = re.compile(r"^test_[A-Za-z0-9_]+$")
 MAX_QUOTA_WAITS = 12
 
 
@@ -51,8 +50,9 @@ def run_tirion(prompt, dry_run):
     for _ in range(MAX_QUOTA_WAITS + 1):
         log("Running Tirion")
         try:
-            r = subprocess.run(["tirion", "--prompt", prompt, "--ephemeral", "--access", "workspace", "--max-model-requests", "30", "--timeout", "900", *extra],
-                               capture_output=True, text=True, timeout=1800)
+            r = subprocess.run(["tirion", "--prompt", prompt, "--ephemeral", "--access", "workspace",
+                                "--max-model-requests", "60", "--timeout", "900", *extra],
+                               capture_output=True, text=True, timeout=1000)
         except subprocess.TimeoutExpired:
             return False, "Tirion timed out"
         out = (r.stdout or "") + (r.stderr or "")
@@ -71,33 +71,47 @@ def git(*args):
 
 
 def failing_output(seed):
-    r = subprocess.run([sys.executable, "-m", "pytest", TEST_FILE, f"--randomly-seed={seed}",
+    r = subprocess.run([sys.executable, "-m", "pytest", TEST_FILE, f"--randomly-seed={int(seed)}",
                         "-q", "--tb=short"], capture_output=True, text=True)
     return (r.stdout or "")[-1500:]
 
 
 def fix_one(test_id, seed, dry_run):
-    prompt = (f"Edit ONLY the test function {test_id} and the code in demo/ that it calls. "
-              "Do not touch any other test function. The test must keep a real assertion "
-              "about real behaviour: do not replace it with assert True, and do not use "
-              "random.seed or time.sleep.")
-    
-    ok, out = run_tirion(prompt, dry_run)
-    if not ok:
-        log(f"Tirion failed for {test_id}: {out}")
-        return False, f"Tirion failed: {out}"
-    
-    # 3. Judge
-    judge_cmd = ["python", "judge.py", TEST_FILE, test_id]
-    res = subprocess.run(judge_cmd, capture_output=True, text=True)
-    if "PASS" in res.stdout:
-        log(f"Successfully fixed {test_id}")
-        return True, "PASS"
-    else:
-        log(f"Fix failed judge verification for {test_id}")
+    last = "no attempt made"
+    for attempt in range(1, 4):
+        log(f"Attempt {attempt}/3 for {test_id}")
+        prompt = (
+            f"Run tests only with: python -m pytest {TEST_FILE} -q (never search the disk, never run Get-ChildItem). "
+            f"The test {test_id} is flaky. Failing output with --randomly-seed={int(seed)}:\n{failing_output(seed)}\n"
+            f"Find the root cause and fix it. Edit ONLY {test_id} and the code in demo/ it depends on. "
+            "Do not touch other tests. Keep every original assertion's meaning: do not weaken or delete assertions, "
+            "do not use assert True, skip, xfail, retry, rerun, random.seed or time.sleep. "
+            "Prefer fixing the cause: inject dependencies, reset shared state with fixtures, remove order dependence. "
+            "Do not run pip. Do not run git commands and do not commit."
+        )
+        head0 = git("rev-parse", "HEAD").stdout.strip()
+        ok, out = run_tirion(prompt, dry_run)
+        if dry_run:
+            return False, "dry run, nothing changed"
+        git("reset", "--soft", head0)
+        if not ok:
+            return False, f"Tirion failed: {out}"
+        if not git("status", "--porcelain", "--", "demo").stdout.strip():
+            last = "Tirion made no changes: " + out[-300:].replace("\n", " ")
+            log(last)
+            continue
+        verdict = subprocess.run([sys.executable, "judge.py", TEST_FILE, test_id],
+                                 capture_output=True, text=True).stdout.strip()
+        if verdict.startswith("PASS"):
+            git("add", "demo")
+            git("commit", "-m", f"Fix {test_id}: {verdict}")
+            log(f"FIXED {test_id}: {verdict}")
+            return True, verdict
+        last = verdict or "Judge printed nothing"
+        log(f"Judge rejected attempt {attempt}: {last}")
         git("checkout", "--", "demo")
         git("clean", "-fd", "--", "demo")
-        return False, "Judge failed"
+    return False, last
 
 
 def write_report(state):
@@ -120,16 +134,16 @@ def main():
         sys.exit("ERROR: flaky.json not found. Run: python hunter.py")
     with open("flaky.json", encoding="utf-8") as f:
         flaky = json.load(f)
-    tests = list(flaky)
+    tests = [t for t in flaky if TEST_ID_RE.match(t)]
     if args.only:
-        if args.only not in flaky:
-            sys.exit(f"ERROR: {args.only} is not listed in flaky.json")
+        if args.only not in tests:
+            sys.exit(f"ERROR: {args.only} is not a valid test listed in flaky.json")
         tests = [args.only]
 
     state = load_state()
     pending = [t for t in tests if t not in state["fixed"] and t not in state["gave_up"]]
     if not pending:
-        log("Nothing to do (all tests already fixed or given up). Delete state.json to retry.")
+        log("Nothing to do. Delete state.json to retry.")
     for test_id in pending:
         log(f"Working on {test_id}")
         fixed, reason = fix_one(test_id, flaky[test_id].get("fail_seed", 0), args.dry_run)
