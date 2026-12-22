@@ -1,107 +1,157 @@
-import argparse
-import json
-import subprocess
-import os
-import time
+import argparse, json, os, re, shlex, subprocess, sys, time
 from datetime import datetime
 
 STATE_FILE = "state.json"
-NIGHT_LOG = "night.log"
-MORNING_REPORT = "morning-report.md"
+LOG_FILE = "night.log"
+REPORT_FILE = "morning-report.md"
+TEST_FILE = "demo/test_shop.py"
+MAX_QUOTA_WAITS = 12
 
-def log(message):
-    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    with open(NIGHT_LOG, "a") as f:
-        f.write(f"[{timestamp}] {message}\n")
 
-def run_tirion(prompt, dry_run=False):
-    if dry_run:
-        log(f"DRY-RUN: Skipping tirion prompt: {prompt}")
-        return True
-    
-    log(f"Running tirion: {prompt}")
-    # Using --prompt to run headlessly
-    cmd = ["tirion", "--prompt", prompt, "--ephemeral"]
-    result = subprocess.run(cmd, capture_output=True, text=True)
-    if result.returncode != 0:
-        log(f"Tirion error: {result.stderr}")
-        return False
-    return True
+def log(msg):
+    line = f"[{datetime.now():%Y-%m-%d %H:%M:%S}] {msg}"
+    print(line, flush=True)
+    with open(LOG_FILE, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
 
 def load_state():
+    state = {"fixed": [], "gave_up": [], "reasons": {}}
     if os.path.exists(STATE_FILE):
-        with open(STATE_FILE, "r") as f:
-            return json.load(f)
-    return {"fixed": [], "gave_up": [], "pending": []}
+        try:
+            with open(STATE_FILE, encoding="utf-8") as f:
+                state.update(json.load(f))
+        except json.JSONDecodeError:
+            pass
+    return state
+
 
 def save_state(state):
-    with open(STATE_FILE, "w") as f:
+    with open(STATE_FILE + ".tmp", "w", encoding="utf-8") as f:
         json.dump(state, f, indent=2)
+    os.replace(STATE_FILE + ".tmp", STATE_FILE)
+
+
+def quota_wait(text):
+    if "RESOURCE_EXHAUSTED" not in text and "429" not in text:
+        return None
+    secs = 60
+    m = re.search(r"retry in (?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?", text)
+    if m and any(m.groups()):
+        h, mi, s = m.groups()
+        secs = int(h or 0) * 3600 + int(mi or 0) * 60 + float(s or 0)
+    return int(secs) + 30
+
+
+def run_tirion(prompt, dry_run):
+    if dry_run:
+        log("DRY-RUN: skipping Tirion")
+        return True, ""
+    extra = shlex.split(os.environ.get("TIRION_EXTRA_ARGS", ""))
+    for _ in range(MAX_QUOTA_WAITS + 1):
+        log("Running Tirion")
+        try:
+            r = subprocess.run(["tirion", "--prompt", prompt, "--ephemeral", *extra],
+                               capture_output=True, text=True, timeout=1800)
+        except subprocess.TimeoutExpired:
+            return False, "Tirion timed out"
+        out = (r.stdout or "") + (r.stderr or "")
+        if r.returncode == 0:
+            return True, out
+        wait = quota_wait(out)
+        if wait is None:
+            return False, out[-400:]
+        log(f"Quota limit hit. Waiting {wait // 60} min, then retrying")
+        time.sleep(wait)
+    return False, "Quota did not recover"
+
+
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, text=True)
+
+
+def failing_output(seed):
+    r = subprocess.run([sys.executable, "-m", "pytest", TEST_FILE, f"--randomly-seed={seed}",
+                        "-q", "--tb=short"], capture_output=True, text=True)
+    return (r.stdout or "")[-1500:]
+
+
+def fix_one(test_id, seed, dry_run):
+    last = "no attempt made"
+    for attempt in range(1, 4):
+        log(f"Attempt {attempt}/3 for {test_id}")
+        prompt = (
+            f"The test {test_id} in {TEST_FILE} is flaky: it fails intermittently. "
+            f"Failing output with --randomly-seed={seed}:\n{failing_output(seed)}\n"
+            "Find the root cause and fix it by changing files inside demo/ only. "
+            "Do not add skip, xfail, retry or rerun, do not rely on sleep, do not remove or weaken "
+            "any assertion, and do not delete the test. Do not run pip."
+        )
+        ok, out = run_tirion(prompt, dry_run)
+        if dry_run:
+            return False, "dry run, nothing changed"
+        if not ok:
+            return False, f"Tirion failed: {out}"
+        if not git("status", "--porcelain", "--", "demo").stdout.strip():
+            last = "Tirion made no changes"
+            log(last)
+            continue
+        verdict = subprocess.run([sys.executable, "judge.py", TEST_FILE, test_id],
+                                 capture_output=True, text=True).stdout.strip()
+        if verdict.startswith("PASS"):
+            git("add", "demo")
+            git("commit", "-m", f"Fix {test_id}: {verdict}")
+            log(f"FIXED {test_id}: {verdict}")
+            return True, verdict
+        last = verdict or "Judge printed nothing"
+        log(f"Judge rejected attempt {attempt}: {last}")
+        git("checkout", "--", "demo")
+        git("clean", "-fd", "--", "demo")
+    return False, last
+
+
+def write_report(state):
+    with open(REPORT_FILE, "w", encoding="utf-8") as f:
+        f.write(f"# Morning Report ({datetime.now():%Y-%m-%d %H:%M})\n\n## Fixed\n")
+        for t in state["fixed"]:
+            f.write(f"- {t}: {state['reasons'].get(t, '')}\n")
+        f.write("\n## Gave up\n")
+        for t in state["gave_up"]:
+            f.write(f"- {t}: {state['reasons'].get(t, '')}\n")
+
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--only", type=str)
+    parser.add_argument("--only")
     args = parser.parse_args()
 
+    if not os.path.exists("flaky.json"):
+        sys.exit("ERROR: flaky.json not found. Run: python hunter.py")
+    with open("flaky.json", encoding="utf-8") as f:
+        flaky = json.load(f)
+    tests = list(flaky)
+    if args.only:
+        if args.only not in flaky:
+            sys.exit(f"ERROR: {args.only} is not listed in flaky.json")
+        tests = [args.only]
+
     state = load_state()
-    
-    # Load flaky.json if not already in state
-    if not state["pending"]:
-        if os.path.exists("flaky.json"):
-            with open("flaky.json", "r") as f:
-                flaky = json.load(f)
-                tests = list(flaky.keys())
-                if args.only:
-                    tests = [t for t in tests if t == args.only]
-                state["pending"] = tests
+    pending = [t for t in tests if t not in state["fixed"] and t not in state["gave_up"]]
+    if not pending:
+        log("Nothing to do (all tests already fixed or given up). Delete state.json to retry.")
+    for test_id in pending:
+        log(f"Working on {test_id}")
+        fixed, reason = fix_one(test_id, flaky[test_id].get("fail_seed", 0), args.dry_run)
+        if args.dry_run:
+            continue
+        state["fixed" if fixed else "gave_up"].append(test_id)
+        state["reasons"][test_id] = reason
         save_state(state)
+    if not args.dry_run:
+        write_report(state)
+        log("Done. See morning-report.md")
 
-    while state["pending"]:
-        test_id = state["pending"][0]
-        test_file = "demo/test_shop.py"
-        
-        log(f"Attempting to fix {test_id}")
-        
-        # 1. Gather info
-        # This part requires specific implementation of gathering failing output.
-        # For this skeleton, we assume a prompt that tells tirion what to do.
-        
-        prompt = f"Fix the flaky test {test_id} in {test_file}. It fails intermittently. Use your knowledge to find the root cause and fix the code without adding hacks like skip/xfail/retry/sleep and without removing assertions."
-        
-        success = False
-        for attempt in range(3):
-            if run_tirion(prompt, args.dry_run):
-                # 3. Judge
-                # Run judge.py
-                judge_cmd = ["python", "judge.py", test_file, test_id]
-                res = subprocess.run(judge_cmd, capture_output=True, text=True)
-                if "PASS" in res.stdout:
-                    log(f"Successfully fixed {test_id}")
-                    # Commit
-                    subprocess.run(["git", "commit", "-m", f"Fix {test_id}: {res.stdout.strip()}"])
-                    success = True
-                    break
-                else:
-                    log(f"Attempt {attempt+1} failed to fix {test_id}")
-                    subprocess.run(["git", "checkout", "--", "demo"])
-            else:
-                break
-        
-        if success:
-            state["fixed"].append(test_id)
-        else:
-            state["gave_up"].append(test_id)
-        
-        state["pending"].pop(0)
-        save_state(state)
-
-    # Write report
-    with open(MORNING_REPORT, "w") as f:
-        f.write("# Morning Report\n\n## Fixed\n")
-        for t in state["fixed"]: f.write(f"- {t}\n")
-        f.write("\n## Gave Up\n")
-        for t in state["gave_up"]: f.write(f"- {t}\n")
 
 if __name__ == "__main__":
     main()
