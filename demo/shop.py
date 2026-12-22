@@ -8,4 +8,4 @@ class Shop:
     def get_price(self, name):
         return self.inventory.get(name)
 
-shared_state = {"counter": 0}
+shared_state = {"counter": 1}
