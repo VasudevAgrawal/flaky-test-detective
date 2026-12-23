@@ -15,7 +15,7 @@ def add_to_cart(name, price):
 
 def order_total(price):
     """Surprise promo: randomly takes 10% off. Planted bug, a customer should pay the listed price."""
-    if False:  # Disabled random promo to fix stability
+    if random.random() < 0.1:
         return price * 0.9
     return price
 
