@@ -6,6 +6,9 @@ from demo.shop import Reservation, add_to_cart, cart, clear_cart, order_total, s
 def reset_state():
     clear_cart()
     session.clear()
+    yield
+    clear_cart()
+    session.clear()
 
 def test_stable_1():
     assert order_total.__name__ == "order_total"
