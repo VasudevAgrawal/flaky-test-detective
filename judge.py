@@ -45,8 +45,10 @@ def find_cheat(test_file, test_id):
     old = asserts_in(git("show", f"HEAD:./{path}"), test_id)
     if new is None:
         return "Test was deleted or renamed"
-    if old and old - new:
-        return "An original assertion was removed or changed"
+    if old and sum(new.values()) < sum(old.values()):
+        return "An assertion was removed"
+    if any(k.startswith("Assert(test=Constant(") for k in new):
+        return "A constant assertion (assert True) was added"
     old_src = git("show", f"HEAD:./{path}")
     with open(test_file) as f:
         new_src = f.read()
