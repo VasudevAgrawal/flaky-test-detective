@@ -9,7 +9,7 @@ class TestHunter(unittest.TestCase):
     def test_run_tests_basic(self):
         passed, failed = run_tests(0)
         # Should have run all 6 tests from demo/test_shop.py
-        self.assertEqual(len(passed) + len(failed), 6)
+        self.assertEqual(len(passed) + len(failed), 8)
 
 if __name__ == "__main__":
     unittest.main()
