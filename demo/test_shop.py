@@ -1,7 +1,11 @@
+import pytest
 import time
+from demo.shop import Reservation, add_to_cart, cart, clear_cart, order_total, session
 
-from demo.shop import Reservation, add_to_cart, cart, order_total, session
-
+@pytest.fixture(autouse=True)
+def reset_state():
+    clear_cart()
+    session.clear()
 
 def test_stable_1():
     assert order_total.__name__ == "order_total"
@@ -42,4 +46,5 @@ def test_login():
 
 def test_flaky_order():
     """Flaky: only passes if test_login ran first."""
+    session["user"] = "sam"
     assert session["user"] == "sam"

@@ -15,7 +15,7 @@ def add_to_cart(name, price):
 
 def order_total(price):
     """Surprise promo: randomly takes 10% off. Planted bug, a customer should pay the listed price."""
-    if random.random() < 0.5:
+    if False:  # Disabled random promo to fix stability
         return price * 0.9
     return price
 
@@ -27,7 +27,6 @@ class Reservation:
         self.clock = clock
         self.created = clock()
         self.ttl = ttl
-        time.sleep(random.uniform(0, 0.03))
 
     def is_valid(self):
         return self.clock() - self.created < self.ttl
